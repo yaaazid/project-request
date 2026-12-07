@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "@/styles/ProjectBrief.module.css";
 
 /* ------------------------------------------------------------------
@@ -105,6 +105,102 @@ function validate(step, data) {
   return errors;
 }
 
+/* Kelengkapan brief (untuk meter %) */
+const COMPLETION_KEYS = [
+  "name", "company", "email", "whatsapp", "industry", "projectType", "goal", "audience",
+  "features", "otherFeatures", "assets", "references", "contentBy", "hosting",
+  "integrations", "maintenance", "timeline", "deadline", "attachments", "notes",
+];
+const completionOf = (data) => {
+  const filled = COMPLETION_KEYS.filter((k) =>
+    Array.isArray(data[k]) ? data[k].length : String(data[k]).trim()
+  ).length;
+  return Math.round((filled / COMPLETION_KEYS.length) * 100);
+};
+
+/* Contoh yang diketik otomatis di placeholder "tujuan proyek" */
+const GOAL_EXAMPLES = [
+  "Contoh: jualan produk secara online dan terima pembayaran otomatis…",
+  "Contoh: sistem absensi & penggajian untuk 50 karyawan…",
+  "Contoh: website company profile supaya lebih dipercaya klien…",
+  "Contoh: aplikasi booking jadwal untuk klinik atau salon…",
+];
+
+function goalFeedback(len) {
+  if (len === 0) return null;
+  if (len < 40) return { tone: "low", text: "Ceritakan sedikit lagi…" };
+  if (len < 120) return { tone: "mid", text: "Bagus — makin detail, makin akurat" };
+  return { tone: "high", text: "Detail banget, mantap!" };
+}
+
+/* Efek riak saat pilihan diklik */
+function ripple(e) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const s = document.createElement("span");
+  s.className = styles.ripple;
+  s.style.left = `${e.clientX - r.left}px`;
+  s.style.top = `${e.clientY - r.top}px`;
+  el.appendChild(s);
+  s.addEventListener("animationend", () => s.remove());
+}
+
+/* Judul muncul huruf per huruf */
+function SplitText({ text, className, as: Tag = "h1" }) {
+  let i = 0;
+  const words = text.split(" ");
+  return (
+    <Tag className={className} aria-label={text}>
+      {words.map((word, w) => (
+        <span key={w}>
+          <span className={styles.word} aria-hidden="true">
+            {word.split("").map((ch) => (
+              <span key={i} className={styles.char} style={{ "--i": i++ }}>
+                {ch}
+              </span>
+            ))}
+          </span>
+          {w < words.length - 1 && " "}
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+/* Konfeti di layar sukses */
+const CONFETTI_COLORS = ["#ededec", "#d6b98c", "#5bd18b", "#8fb3d9", "#f2c5a0"];
+function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 44 }, (_, i) => ({
+        x: (Math.random() * 2 - 1) * 280,
+        y: -(Math.random() * 220 + 90),
+        r: Math.random() * 720 - 360,
+        d: Math.random() * 0.25,
+        c: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        s: 0.6 + Math.random() * 0.8,
+      })),
+    []
+  );
+  return (
+    <div className={styles.confetti} aria-hidden="true">
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          style={{
+            "--x": `${p.x}px`,
+            "--y": `${p.y}px`,
+            "--r": `${p.r}deg`,
+            "--d": `${p.d}s`,
+            "--c": p.c,
+            "--s": p.s,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------
    Sub-komponen kecil
 ------------------------------------------------------------------- */
@@ -137,6 +233,7 @@ function OptionGroup({ legend, name, options, value, onChange, multiple, require
           <label
             key={opt}
             className={`${styles.option} ${isChecked(opt) ? styles.optionActive : ""}`}
+            onPointerDown={ripple}
           >
             <input
               type={multiple ? "checkbox" : "radio"}
@@ -166,8 +263,59 @@ export default function ProjectBrief() {
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
   const [dir, setDir] = useState("next"); // arah animasi antar langkah
   const [shake, setShake] = useState(false);
+  const [goalPh, setGoalPh] = useState("");
   const rootRef = useRef(null);
   const cardRef = useRef(null);
+  const formRef = useRef(null);
+
+  const completion = completionOf(data);
+  const feedback = goalFeedback(data.goal.trim().length);
+
+  // Placeholder "tujuan proyek" mengetik sendiri sampai user mulai mengisi
+  useEffect(() => {
+    if (step !== 1 || data.goal) return;
+    let ex = 0;
+    let pos = 0;
+    let deleting = false;
+    let t;
+    const tick = () => {
+      const full = GOAL_EXAMPLES[ex];
+      pos += deleting ? -1 : 1;
+      setGoalPh(full.slice(0, pos));
+      let delay = deleting ? 16 : 36;
+      if (!deleting && pos >= full.length) {
+        deleting = true;
+        delay = 1700;
+      } else if (deleting && pos <= 0) {
+        deleting = false;
+        ex = (ex + 1) % GOAL_EXAMPLES.length;
+        delay = 300;
+      }
+      t = setTimeout(tick, delay);
+    };
+    t = setTimeout(tick, 500);
+    return () => clearTimeout(t);
+  }, [step, data.goal]);
+
+  // Ctrl/Cmd + Enter = lanjut / kirim dari mana saja
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        formRef.current?.requestSubmit();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Klik langkah yang sudah selesai untuk kembali ke sana
+  const jumpTo = (i) => {
+    if (i >= step) return;
+    setErrors({});
+    setDir("prev");
+    setStep(i);
+  };
 
   /* ---------- Efek interaktif ---------- */
   const triggerShake = () => {
@@ -299,7 +447,12 @@ export default function ProjectBrief() {
       <section className={styles.root} ref={rootRef} onPointerMove={handlePointerMove}>
         <div className={styles.card} ref={cardRef}>
           <div className={styles.success}>
-            <div className={styles.successIcon} aria-hidden="true">✓</div>
+            <Confetti />
+            <div className={styles.successIcon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </div>
             <h2 className={styles.title}>Terima kasih, {data.name.split(" ")[0] || "kak"}!</h2>
             <p className={styles.subtitle}>
               Brief proyekmu sudah saya terima dan akan dibalas secepatnya.
@@ -315,8 +468,23 @@ export default function ProjectBrief() {
     <section className={styles.root} ref={rootRef} onPointerMove={handlePointerMove}>
       <div className={styles.card} ref={cardRef}>
         <header className={styles.header}>
-          <p className={styles.eyebrow}>Mulai Proyek</p>
-          <h1 className={styles.title}>Ceritakan proyekmu</h1>
+          <div className={styles.headerTop}>
+            <p className={styles.eyebrow}>Mulai Proyek</p>
+            <div
+              className={styles.meter}
+              style={{ "--p": completion }}
+              role="img"
+              aria-label={`Brief ${completion}% lengkap`}
+            >
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle className={styles.meterTrack} cx="18" cy="18" r="15.5" />
+                <circle className={styles.meterBar} cx="18" cy="18" r="15.5" pathLength="100" />
+              </svg>
+              <span className={styles.meterNum}>{completion}%</span>
+              <span className={styles.meterLabel}>lengkap</span>
+            </div>
+          </div>
+          <SplitText text="Ceritakan proyekmu" className={styles.title} />
           <p className={styles.subtitle}>
             Sekitar 5 menit. Semakin jelas jawabannya, semakin akurat penawaran yang bisa saya
             berikan.
@@ -333,8 +501,16 @@ export default function ProjectBrief() {
               }`}
               aria-current={i === step ? "step" : undefined}
             >
-              <span className={styles.stepNum}>{i < step ? "✓" : i + 1}</span>
-              <span className={styles.stepLabel}>{label}</span>
+              <button
+                type="button"
+                className={styles.stepBtn}
+                onClick={() => jumpTo(i)}
+                disabled={i >= step}
+                title={i < step ? `Kembali ke ${label}` : undefined}
+              >
+                <span className={styles.stepNum}>{i < step ? "✓" : i + 1}</span>
+                <span className={styles.stepLabel}>{label}</span>
+              </button>
             </li>
           ))}
         </ol>
@@ -345,7 +521,7 @@ export default function ProjectBrief() {
           />
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form ref={formRef} onSubmit={handleSubmit} noValidate>
           {/* Honeypot anti-spam */}
           <input
             type="text"
@@ -403,7 +579,15 @@ export default function ProjectBrief() {
                   hint="mis. menambah penjualan online, mempermudah pencatatan stok, membangun kredibilitas brand"
                   htmlFor="pb-goal"
                 >
-                  <textarea id="pb-goal" rows={4} className={styles.textarea} value={data.goal} onChange={set("goal")} aria-invalid={!!errors.goal} />
+                  <textarea id="pb-goal" rows={4} className={styles.textarea} value={data.goal} onChange={set("goal")} placeholder={goalPh} aria-invalid={!!errors.goal} />
+                  {feedback && (
+                    <div className={`${styles.feedback} ${styles[`fb_${feedback.tone}`]}`}>
+                      <span className={styles.fbBar}>
+                        <span style={{ width: `${Math.min(100, (data.goal.trim().length / 120) * 100)}%` }} />
+                      </span>
+                      <span className={styles.fbText}>{feedback.text}</span>
+                    </div>
+                  )}
                 </Field>
                 <Field label="Siapa target penggunanya?" htmlFor="pb-audience">
                   <input id="pb-audience" placeholder="mis. pelanggan umum, staf internal, siswa" className={styles.input} value={data.audience} onChange={set("audience")} />
@@ -515,6 +699,9 @@ export default function ProjectBrief() {
             ) : (
               <span />
             )}
+            <span className={styles.kbdHint} aria-hidden="true">
+              <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+            </span>
             <button
               type="submit"
               className={styles.btnPrimary}
@@ -522,6 +709,7 @@ export default function ProjectBrief() {
               onPointerMove={magnet}
               onPointerLeave={unmagnet}
             >
+              {status === "sending" && <span className={styles.spinner} aria-hidden="true" />}
               {isLast ? (status === "sending" ? "Mengirim…" : "Kirim Brief") : "Lanjut →"}
             </button>
           </div>
