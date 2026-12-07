@@ -1,0 +1,638 @@
+/* OPSI C — Graphite: gelap netral (tanpa ungu), kartu halus, tombol putih */
+.root {
+  --pb-bg: #0c0c0d;
+  --pb-card: #141415;
+  --pb-field: #1b1b1d;
+  --pb-text: #ededec;
+  --pb-muted: #8b8b8e;
+  --pb-line: rgba(255, 255, 255, 0.08);
+  --pb-line-strong: rgba(255, 255, 255, 0.18);
+  --pb-accent: #ededec;
+  --pb-warm: #d6b98c;
+  --pb-danger: #f2716b;
+  --pb-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+
+  min-height: 100vh;
+  padding: clamp(3rem, 7vw, 5rem) 1.25rem 4rem;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(214, 185, 140, 0.09), transparent 70%),
+    var(--pb-bg);
+  color: var(--pb-text);
+  font-family: var(--pb-sans);
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  width: 100%;
+  max-width: 720px;
+  background: var(--pb-card);
+  border: 1px solid var(--pb-line);
+  border-radius: 20px;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6);
+  align-self: flex-start;
+}
+
+.header {
+  margin-bottom: 2.25rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--pb-muted);
+  border: 1px solid var(--pb-line);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  margin-bottom: 1.25rem;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5bd18b;
+  box-shadow: 0 0 8px #5bd18b;
+}
+
+.title {
+  font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0 0 0.75rem;
+}
+
+.subtitle {
+  color: var(--pb-muted);
+  line-height: 1.6;
+  font-size: 0.95rem;
+  max-width: 50ch;
+}
+
+/* Steps */
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--pb-muted);
+  font-size: 0.82rem;
+  transition: color 0.3s;
+}
+
+.stepNum {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 7px;
+  border: 1px solid var(--pb-line-strong);
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.stepActive {
+  color: var(--pb-text);
+}
+
+.stepActive .stepNum {
+  background: var(--pb-accent);
+  border-color: var(--pb-accent);
+  color: #0c0c0d;
+  font-weight: 600;
+}
+
+.stepDone .stepNum {
+  color: var(--pb-text);
+  border-color: var(--pb-line-strong);
+  background: var(--pb-field);
+}
+
+.progress {
+  height: 1px;
+  background: var(--pb-line);
+  margin-bottom: 2.25rem;
+}
+
+.progressBar {
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--pb-text));
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Panel */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  animation: panelIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem 1rem;
+}
+
+/* Fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0;
+  margin-bottom: 0.2rem;
+}
+
+.req {
+  color: var(--pb-warm);
+  margin-left: 0.2rem;
+}
+
+.legendNote {
+  color: var(--pb-muted);
+  font-weight: 400;
+  font-size: 0.78rem;
+  margin-left: 0.5rem;
+}
+
+.hint {
+  font-size: 0.78rem;
+  color: var(--pb-muted);
+  margin: -0.2rem 0 0.2rem;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  background: var(--pb-field);
+  border: 1px solid var(--pb-line);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  color: var(--pb-text);
+  font: inherit;
+  font-size: 0.92rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #58585c;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--pb-line-strong);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.05);
+}
+
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--pb-danger);
+}
+
+.input[type="date"] {
+  color-scheme: dark;
+}
+
+.error {
+  color: var(--pb-danger);
+  font-size: 0.78rem;
+}
+
+/* Options */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--pb-line);
+  border-radius: 10px;
+  background: var(--pb-field);
+  font-size: 0.87rem;
+  color: #c9c9cb;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.option:hover {
+  border-color: var(--pb-line-strong);
+  color: var(--pb-text);
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--pb-text);
+  outline-offset: 2px;
+}
+
+.optionMark {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 4px;
+  border: 1px solid var(--pb-line-strong);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s;
+}
+
+.optionActive {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: #232325;
+  color: var(--pb-text);
+}
+
+.optionActive .optionMark {
+  background: var(--pb-text);
+  border-color: var(--pb-text);
+}
+
+.optionActive .optionMark::after {
+  content: "";
+  width: 4px;
+  height: 7px;
+  border: solid #0c0c0d;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) translate(-0.5px, -1px);
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--pb-line);
+}
+
+.btnPrimary,
+.btnGhost {
+  font: inherit;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  padding: 0.75rem 1.4rem;
+  cursor: pointer;
+  transition: opacity 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.btnPrimary {
+  background: var(--pb-text);
+  color: #0c0c0d;
+  border: 0;
+  font-weight: 600;
+}
+
+.btnPrimary:hover {
+  opacity: 0.88;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.btnGhost {
+  background: transparent;
+  color: var(--pb-muted);
+  border: 1px solid var(--pb-line);
+}
+
+.btnGhost:hover {
+  color: var(--pb-text);
+  border-color: var(--pb-line-strong);
+}
+
+.formError {
+  margin-top: 1.5rem;
+  color: var(--pb-danger);
+  font-size: 0.88rem;
+}
+
+/* Success */
+.success {
+  text-align: center;
+  padding: 3rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: panelIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.successIcon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 14px;
+  background: var(--pb-text);
+  color: #0c0c0d;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Utilities */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .stepLabel { display: none; }
+  .stepActive .stepLabel { display: inline; }
+}
+
+/* ===== LIQUID GLASS (C) ===== */
+.root { position: relative; overflow: hidden; isolation: isolate; background: #0b0b0c; }
+.root::before, .root::after {
+  content: ""; position: absolute; border-radius: 50%; filter: blur(60px); z-index: -1; pointer-events: none;
+}
+.root::before { width: 600px; height: 600px; top: 0; left: calc(50% + 120px);
+  background: radial-gradient(circle, #c9a46b 0%, rgba(201,164,107,0) 66%); opacity: .55; }
+.root::after { width: 620px; height: 620px; top: 640px; right: calc(50% + 100px);
+  background: radial-gradient(circle, #4f7396 0%, rgba(79,115,150,0) 66%); opacity: .65; }
+.card {
+  position: relative;
+  background: rgba(24, 24, 27, 0.42);
+  -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(255,255,255,.04),
+              0 40px 100px -40px rgba(0,0,0,.8);
+}
+.card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,0) 32%);
+}
+.steps {
+  position: relative; padding: .5rem .6rem; border-radius: 999px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+.step { padding-right: .6rem; }
+.stepNum { border-radius: 999px; }
+.progress { display: none; }
+.panel { margin-top: 2.25rem; }
+.option, .input, .textarea {
+  background: rgba(255,255,255,.045); border-color: rgba(255,255,255,.1);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+}
+.option { border-radius: 999px; }
+.optionActive { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); }
+.optionMark { border-radius: 999px; }
+.btnPrimary { border-radius: 999px; box-shadow: inset 0 -2px 6px rgba(0,0,0,.15), 0 10px 30px -10px rgba(255,255,255,.35); }
+.btnGhost { border-radius: 999px; background: rgba(255,255,255,.04); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.card { isolation: isolate; }
+.card::before { z-index: -1; }
+
+/* =================================================================
+   EFEK INTERAKTIF
+================================================================= */
+
+/* Latar: gradasi melayang pelan + parallax mengikuti kursor */
+.root::before {
+  translate: calc(var(--px, 0) * 30px) calc(var(--py, 0) * 30px);
+  transition: translate 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.root::after {
+  translate: calc(var(--px, 0) * -40px) calc(var(--py, 0) * -40px);
+  transition: translate 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: drift 22s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-40px, 30px) scale(1.08); }
+  100% { transform: translate(30px, -20px) scale(0.95); }
+}
+
+/* Kartu: kilau kaca pindah ke background, pseudo dipakai untuk spotlight */
+.card {
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 32%),
+    rgba(24, 24, 27, 0.42);
+}
+/* Tepi kartu menyala mengikuti kursor */
+.card::before {
+  padding: 1px;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, -20%),
+    rgba(255, 255, 255, 0.5), transparent 42%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+/* Cahaya lembut di permukaan kartu */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, -20%),
+    rgba(255, 255, 255, 0.06), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.card:hover::before,
+.card:hover::after {
+  opacity: 1;
+}
+
+/* Titik hijau berdenyut */
+.eyebrow::before {
+  animation: blink 2.2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Langkah aktif: cincin berdenyut, langkah selesai: pop */
+.stepActive .stepNum {
+  animation: ring 2.4s ease-out infinite;
+}
+@keyframes ring {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
+  70%, 100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+}
+.stepDone .stepNum {
+  animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Pindah langkah: geser sesuai arah + isi muncul bertahap */
+.panel[data-dir="next"] { animation: inNext 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.panel[data-dir="prev"] { animation: inPrev 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes inNext {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes inPrev {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+.panel > * { animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.panel > *:nth-child(2) { animation-delay: 0.06s; }
+.panel > *:nth-child(3) { animation-delay: 0.12s; }
+.panel > *:nth-child(4) { animation-delay: 0.18s; }
+.panel > *:nth-child(5) { animation-delay: 0.24s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Goyang kalau ada field wajib yang kosong */
+.panel.shake {
+  animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+
+/* Pilihan: terangkat saat hover, mengecil saat ditekan, centang pop */
+.option {
+  transition: border-color 0.2s, background 0.2s, color 0.2s,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+}
+.option:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.option:active {
+  transform: scale(0.96);
+}
+.optionActive .optionMark {
+  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pop {
+  0% { transform: scale(0.4); }
+  100% { transform: scale(1); }
+}
+
+/* Input: cahaya hangat saat fokus */
+.input:focus,
+.textarea:focus {
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.05), 0 0 28px -8px rgba(214, 185, 140, 0.45);
+}
+
+/* Tombol utama: magnetik + kilau menyapu */
+.btnPrimary {
+  position: relative;
+  overflow: hidden;
+  translate: var(--bx, 0px) var(--by, 0px);
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s, transform 0.15s, opacity 0.2s;
+}
+.btnPrimary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.85) 50%, transparent 70%);
+  translate: -120% 0;
+  transition: translate 0.7s ease;
+  pointer-events: none;
+}
+.btnPrimary:hover {
+  opacity: 1;
+  box-shadow: inset 0 -2px 6px rgba(0, 0, 0, 0.15), 0 14px 40px -10px rgba(255, 255, 255, 0.45);
+}
+.btnPrimary:hover::after {
+  translate: 120% 0;
+}
+.btnPrimary:active {
+  transform: scale(0.96);
+}
+
+.btnGhost {
+  transition: color 0.2s, border-color 0.2s, translate 0.25s;
+}
+.btnGhost:hover {
+  translate: -3px 0;
+}
+
+/* Layar sukses: ikon pop + cahaya bernapas */
+.successIcon {
+  animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both, glow 2.6s ease-in-out 0.6s infinite;
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.2); }
+  50% { box-shadow: 0 0 44px 6px rgba(255, 255, 255, 0.16); }
+}
+
+/* Perangkat sentuh: matikan efek hover */
+@media (hover: none) {
+  .card::before,
+  .card::after { display: none; }
+  .option:hover { transform: none; }
+}
+
+/* Hormati pengaturan "kurangi animasi" */
+@media (prefers-reduced-motion: reduce) {
+  .root::before, .root::after, .panel, .panel > *, .option, .stepNum,
+  .optionMark, .btnPrimary, .successIcon, .eyebrow::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
