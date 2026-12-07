@@ -137,6 +137,7 @@ function goalFeedback(len) {
 function ripple(e) {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
+  if (e.pointerType === "touch") navigator.vibrate?.(8); // getaran halus di HP
   const s = document.createElement("span");
   s.className = styles.ripple;
   s.style.left = `${e.clientX - r.left}px`;
@@ -319,6 +320,7 @@ export default function ProjectBrief() {
 
   /* ---------- Efek interaktif ---------- */
   const triggerShake = () => {
+    navigator.vibrate?.([30, 40, 30]); // getar saat ada field kosong (HP)
     setShake(false);
     requestAnimationFrame(() => setShake(true));
     setTimeout(() => setShake(false), 500);
